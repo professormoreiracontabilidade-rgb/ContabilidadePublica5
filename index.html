@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz - Receita Pública</title>
+  <style>
+    :root {
+      --azul: #0f3d73;
+      --azul-claro: #eaf3ff;
+      --verde: #d9f7df;
+      --verde-borda: #2e9d45;
+      --vermelho: #ffe1e1;
+      --vermelho-borda: #d64545;
+      --amarelo: #fff5cf;
+      --texto: #1f2937;
+      --cinza: #f3f4f6;
+      --roxo: #f3e8ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #ffffff);
+      color: var(--texto);
+      padding: 18px;
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 22px;
+      border: 2px solid #d8e7fb;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 61, 115, 0.12);
+    }
+
+    .topo {
+      background: var(--azul);
+      color: #ffffff;
+      padding: 26px 22px;
+      text-align: center;
+    }
+
+    .topo h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+
+    .topo p {
+      margin: 10px 0 0;
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    .conteudo { padding: 24px; }
+
+    .banca {
+      background: var(--azul-claro);
+      border-left: 6px solid var(--azul);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .numero {
+      display: inline-block;
+      background: var(--azul);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .pergunta {
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      padding: 20px;
+      border-radius: 16px;
+      line-height: 1.6;
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+
+    .alerta {
+      background: #fff7ed;
+      border: 2px solid #fb923c;
+      color: #7c2d12;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 16px;
+      font-weight: bold;
+    }
+
+    .alternativas {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .alternativa {
+      border: 2px solid #d1d5db;
+      background: var(--cinza);
+      border-radius: 14px;
+      padding: 15px 16px;
+      cursor: pointer;
+      font-size: 17px;
+      transition: 0.2s;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.45;
+    }
+
+    .alternativa:hover {
+      transform: scale(1.01);
+      border-color: var(--azul);
+      background: #eef6ff;
+    }
+
+    .letra {
+      background: var(--azul);
+      color: #ffffff;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      margin-top: -3px;
+    }
+
+    .correta {
+      background: var(--verde) !important;
+      border-color: var(--verde-borda) !important;
+    }
+
+    .errada {
+      background: var(--vermelho) !important;
+      border-color: var(--vermelho-borda) !important;
+    }
+
+    .feedback {
+      display: none;
+      padding: 18px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 18px;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: var(--verde);
+      border: 2px solid var(--verde-borda);
+      color: #14532d;
+    }
+
+    .feedback.erro {
+      display: block;
+      background: var(--vermelho);
+      border: 2px solid var(--vermelho-borda);
+      color: #7f1d1d;
+    }
+
+    .explicacao {
+      display: none;
+      background: var(--amarelo);
+      border: 2px solid #e6bd3b;
+      border-radius: 16px;
+      padding: 20px;
+      line-height: 1.6;
+      font-size: 17px;
+    }
+
+    .explicacao h2 {
+      margin-top: 0;
+      color: #7c5800;
+      font-size: 22px;
+    }
+
+    .destaque {
+      background: #ffffff;
+      border-left: 6px solid #f59e0b;
+      padding: 14px;
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+
+    .mnem-card {
+      background: var(--roxo);
+      border: 2px solid #c084fc;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+
+    .analise {
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+
+    .analise strong {
+      color: var(--azul);
+    }
+
+    .botao {
+      display: none;
+      width: 100%;
+      border: none;
+      background: var(--azul);
+      color: #ffffff;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 18px;
+    }
+
+    .botao:hover { background: #082b52; }
+
+    .rodape {
+      text-align: center;
+      background: #f8fafc;
+      padding: 14px;
+      font-size: 14px;
+      color: #334155;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    @media (max-width: 650px) {
+      body { padding: 10px; }
+      .conteudo { padding: 16px; }
+      .topo h1 { font-size: 23px; }
+      .pergunta, .alternativa, .feedback, .explicacao { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topo">
+      <h1>🎯 Quiz de Orçamento Público</h1>
+      <p>Classificação das Receitas Públicas</p>
+    </header>
+
+    <main class="conteudo">
+      <div class="banca">
+        FGV - Cons Leg (ALERO)/ALERO/Assessoramento em Orçamentos/2026
+      </div>
+
+      <span class="numero">Questão 5</span>
+
+      <section class="pergunta">
+        O setor público subnacional pode auferir renda através da arrecadação de impostos que são de sua competência, de obrigações constitucionais que preveem o repasse de recursos de outras esferas, mas também de rendas geradas pelo seu patrimônio, que podem ou não advir da venda ou alienação de bens.
+        <br><br>
+        Em relação ao tema, assinale a afirmativa <strong>incorreta</strong>.
+
+        <div class="alerta">
+          ⚠️ Atenção: a questão pede a alternativa INCORRETA.
+        </div>
+      </section>
+
+      <section class="alternativas">
+        <div class="alternativa" onclick="responder(this, false)">
+          <span class="letra">A</span>
+          <span>No caso da venda de um banco público, a receita obtida a partir da venda, em regra, deve ser registrada como Receita Capital.</span>
+        </div>
+
+        <div class="alternativa" onclick="responder(this, true)">
+          <span class="letra">B</span>
+          <span>A renda de aluguéis de bens públicos, de arrendamentos e participações estatais em empresas são exemplos de receita de capital do setor público.</span>
+        </div>
+
+        <div class="alternativa" onclick="responder(this, false)">
+          <span class="letra">C</span>
+          <span>O Fundo de Participação dos Municípios é um exemplo de Receita Corrente às cidades brasileiras que decorre de impostos de competência da União.</span>
+        </div>
+
+        <div class="alternativa" onclick="responder(this, false)">
+          <span class="letra">D</span>
+          <span>Para os municípios, a cota-parte do ICMS é exemplo de Receita de Transferências Correntes que decorre da arrecadação estadual.</span>
+        </div>
+
+        <div class="alternativa" onclick="responder(this, false)">
+          <span class="letra">E</span>
+          <span>A Dívida Ativa é outra importante fonte de receita própria dos municípios.</span>
+        </div>
+      </section>
+
+      <div id="feedback" class="feedback"></div>
+
+      <section id="explicacao" class="explicacao">
+        <h2>✅ Gabarito: B</h2>
+
+        <p>
+          A questão pede a alternativa <strong>incorreta</strong>. A letra B está errada porque renda de aluguéis de bens públicos, arrendamentos e participações estatais em empresas não são receitas de capital. Elas são, em regra, <strong>receitas correntes patrimoniais</strong>.
+        </p>
+
+        <div class="destaque">
+          <strong>Ideia central:</strong><br>
+          Quando o ente público apenas explora ou frui o seu patrimônio, como no recebimento de aluguéis, arrendamentos ou rendimentos de participações societárias, a receita é classificada como <strong>receita corrente patrimonial</strong>.
+        </div>
+
+        <div class="mnem-card">
+          <strong>🧠 Atenção para a diferença:</strong>
+          <ul>
+            <li><strong>Venda ou alienação de bem público:</strong> receita de capital.</li>
+            <li><strong>Aluguel, arrendamento ou rendimento do patrimônio:</strong> receita corrente patrimonial.</li>
+          </ul>
+        </div>
+
+        <div class="analise">
+          <strong>Alternativa A — correta.</strong><br>
+          A venda de um banco público, em regra, representa alienação de bem ou participação, sendo registrada como receita de capital.
+        </div>
+
+        <div class="analise">
+          <strong>Alternativa B — incorreta.</strong><br>
+          Aluguéis, arrendamentos e participações estatais em empresas são receitas patrimoniais, classificadas como receitas correntes, e não como receitas de capital.
+        </div>
+
+        <div class="analise">
+          <strong>Alternativa C — correta.</strong><br>
+          O Fundo de Participação dos Municípios representa transferência corrente recebida pelos municípios, decorrente de repartição constitucional de receitas da União.
+        </div>
+
+        <div class="analise">
+          <strong>Alternativa D — correta.</strong><br>
+          A cota-parte do ICMS recebida pelos municípios é uma transferência corrente decorrente da arrecadação estadual.
+        </div>
+
+        <div class="analise">
+          <strong>Alternativa E — correta.</strong><br>
+          A dívida ativa é fonte de receita própria dos municípios quando ocorre o seu recebimento.
+        </div>
+
+        <div class="destaque">
+          <strong>Lei nº 4.320/64, art. 11:</strong><br>
+          As receitas são classificadas em duas categorias econômicas: <strong>Receitas Correntes</strong> e <strong>Receitas de Capital</strong>.
+        </div>
+
+        <p>
+          Portanto, a alternativa incorreta é:
+          <strong>B) A renda de aluguéis de bens públicos, de arrendamentos e participações estatais em empresas são exemplos de receita de capital do setor público.</strong>
+        </p>
+      </section>
+
+      <button id="reiniciar" class="botao" onclick="reiniciarQuiz()">🔄 Tentar novamente</button>
+    </main>
+
+    <footer class="rodape">
+      Curso de Contabilidade Professor Moreira • WhatsApp: (61) 98532-3574
+    </footer>
+  </div>
+
+  <script>
+    function responder(elemento, correta) {
+      const alternativas = document.querySelectorAll('.alternativa');
+      const feedback = document.getElementById('feedback');
+      const explicacao = document.getElementById('explicacao');
+      const botao = document.getElementById('reiniciar');
+
+      alternativas.forEach(alt => {
+        alt.style.pointerEvents = 'none';
+      });
+
+      if (correta) {
+        elemento.classList.add('correta');
+        feedback.className = 'feedback ok';
+        feedback.innerHTML = '🎉 Muito bem! A questão pedia a incorreta. Aluguéis e arrendamentos são receitas correntes patrimoniais, não receitas de capital.';
+      } else {
+        elemento.classList.add('errada');
+        feedback.className = 'feedback erro';
+        feedback.innerHTML = '❌ Ainda não. A questão pede a alternativa incorreta. Revise a diferença entre receita patrimonial corrente e receita de capital.';
+        alternativas[1].classList.add('correta');
+      }
+
+      explicacao.style.display = 'block';
+      botao.style.display = 'block';
+    }
+
+    function reiniciarQuiz() {
+      const alternativas = document.querySelectorAll('.alternativa');
+      const feedback = document.getElementById('feedback');
+      const explicacao = document.getElementById('explicacao');
+      const botao = document.getElementById('reiniciar');
+
+      alternativas.forEach(alt => {
+        alt.classList.remove('correta', 'errada');
+        alt.style.pointerEvents = 'auto';
+      });
+
+      feedback.className = 'feedback';
+      feedback.innerHTML = '';
+      explicacao.style.display = 'none';
+      botao.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
